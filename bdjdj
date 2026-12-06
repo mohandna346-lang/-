@@ -1,0 +1,21 @@
+com.trading.app/
+│
+├── data/                  // لبيانات السوق والاتصال بـ API الأسعار
+│   └── MarketDataClient.kt
+│
+├── strategies/            // مجلد الاستراتيجيات الرئيسي
+│   ├── ict/               // وحدة استراتيجية ICT (سحب السيولة، MSS، FVG)
+│   │   └── IctStrategy.kt
+│   │
+│   ├── rlm/               // وحدة مصفوفة المستويات (العرض والطلب RLM)
+│   │   └── RlmStrategy.kt
+│   │
+│   └── ob/                // وحدة كتل الطلب (MELONA OB & OPFX)
+│       └── OrderBlockStrategy.kt
+│
+├── engine/                // محرك التوافق الموحد
+│   └── ConfluenceEngine.kt
+│
+└── ui/                    // واجهات المستخدم وتصميم الشاشات
+    └── MainActivity.kt
+    
