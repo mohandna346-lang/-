@@ -1,0 +1,143 @@
+package com.trading.app.ui
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+// نموذج بيانات الصفقة لكل زوج
+data class PairSignalUI(
+    val pairName: String,
+    val action: String, // "BUY", "SELL", or "WAIT"
+    val confidence: Int,
+    val stopLoss: String,
+    val takeProfit: String
+)
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    TradingDashboardScreen()
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TradingDashboardScreen() {
+    // قائمة الأزواج الستة مع بيانات تجريبية لمحرك التحليل
+    val tradingSignals = remember {
+        listOf(
+            PairSignalUI("XAUUSD (الذهب)", "BUY", 88, "2650.00", "2720.00"),
+            PairSignalUI("XAGUSD (الفضة)", "BUY", 82, "30.50", "32.50"),
+            PairSignalUI("GBPUSD (الباوند)", "WAIT", 55, "1.2650", "1.2800"),
+            PairSignalUI("EURUSD (اليورو)", "SELL", 79, "1.0550", "1.0420"),
+            PairSignalUI("USDJPY (الين)", "WAIT", 48, "152.00", "150.00"),
+            PairSignalUI("BTCUSD (البيتكوين)", "BUY", 91, "92000.0", "98000.0")
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("منصة التحليل المتقدم للأزواج الستة", fontWeight = FontWeight.Bold, fontSize = 18.sp) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                )
+            )
+        }
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(tradingSignals) { signal ->
+                SignalCard(signal)
+            }
+        }
+    }
+}
+
+@Composable
+fun SignalCard(signal: PairSignalUI) {
+    val isBuy = signal.action == "BUY"
+    val actionColor = when (signal.action) {
+        "BUY" -> Color(0xFF2E7D32)  // أخضر داكن
+        "SELL" -> Color(0xFFC62828) // أحمر داكن
+        else -> Color(0xFF757575)   // رمادي للانتظار
+    }
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = signal.pairName,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                
+                // شارة التوصية (BUY / SELL / WAIT)
+                Box(
+                    modifier = Modifier
+                        .background(actionColor, shape = RoundedCornerShape(6.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = signal.action,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Divider(color = Color.LightGray.copy(alpha = 0.5f), thickness = 1.dp)
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(text = "نسبة الثقة: ${signal.confidence}%", fontWeight = FontWeight.SemiBold, color = Color.DarkGray)
+                Text(text = "الوقف (SL): ${signal.stopLoss}", color = Color.Red, fontSize = 13.sp)
+                Text(text = "الهدف (TP): ${signal.takeProfit}", color = Color(0xFF2E7D32), fontSize = 13.sp)
+            }
+        }
+    }
+}
