@@ -1,0 +1,41 @@
+package com.trading.app.engine
+
+// نموذج يمثل نتيجة التحليل النهائي للأزواج (مثل XAUUSD)
+data class TradeSignalResult(
+    val pair: String,
+    val action: String, // "BUY", "SELL", or "WAIT"
+    val confidenceScore: Int, // نسبة الثقة من 0 إلى 100
+    val stopLoss: Double,
+    val takeProfit: Double,
+    val reason: String
+)
+
+class ConfluenceEngine {
+
+    fun analyzePair(
+        pairName: String,
+        currentPrice: Double,
+        isIctSweepValid: Boolean,   // شرط ICT (سحب السيولة + MSS)
+        isRlmScoreHigh: Boolean,    // شرط العرض والطلب (Score > 50)
+        isAtOrderBlock: Boolean     // شرط كتل الطلب (MELONA OB)
+    ): TradeSignalResult {
+        
+        var score = 0
+        
+        // تجميع نقاط الثقة بناءً على تقاطع المدارس الثلاث
+        if (isAtOrderBlock) score += 35     // وجود السعر في بلوك طلب يمنح قوة
+        if (isIctSweepValid) score += 40    // حدوث سحب سيولة وتغير هيكل مؤكد
+        if (isRlmScoreHigh) score += 25     // تقييم مصفوفة المستويات يدعم الاتجاه
+
+        val action = if (score >= 80) "BUY" else "WAIT"
+        
+        return TradeSignalResult(
+            pair = pairName,
+            action = action,
+            confidenceScore = score,
+            stopLoss = currentPrice * 0.995, // حساب مبدئي للـ SL
+            takeProfit = currentPrice * 1.015, // حساب مبدئي للـ TP
+            reason = "Confluence: OB + ICT Sweep + RLM Score matched"
+        )
+    }
+}
